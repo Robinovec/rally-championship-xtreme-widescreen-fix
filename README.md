@@ -1,0 +1,101 @@
+# Rally Championship Xtreme widescreen fix (16:9, 21:9, FOV)
+
+**English** | [Česky](README.cs.md)
+
+Widescreen and FOV fix for the PC game **Rally Championship Xtreme** (2001, Warthog). Races are drawn in the real aspect ratio of your screen instead of a stretched 4:3 picture, and the menu stays in 4:3 with black bars at the sides.
+
+It is a small ASI plugin. It changes the game only in memory and does not modify any game file.
+
+## Download
+
+Get the latest version from [Releases](../../releases/latest):
+
+| File | Instructions and settings in |
+|---|---|
+| `RallyXtremeWidescreenFix-EN.zip` | English |
+| `RallyXtremeWidescreenFix-CZ.zip` | Czech |
+
+The plugin inside is **the same file** in both. It finds the right places in the game by byte patterns, so it is not tied to one language. The "CZ" in the name `RallyXtremeFixCZ.asi` only shows where it started.
+
+## Which game version does it work with?
+
+| Version | Status |
+|---|---|
+| Czech CD, original `Rally.exe`, MD5 `8fbb0c7d3314e504330d01be31c66c66` | **Tested** (played with a one-byte change that skips the intro; all patterns also match the unmodified file) |
+| English and other versions | **Not tested yet**, it should work if the game code is similar |
+
+If you have an English or another version, please [open an issue](../../issues) and say whether it works. Attach `RallyXtremeFixCZ.log` from the game folder and the MD5 of your `Rally.exe` (`certutil -hashfile Rally.exe MD5`). Remove your user name from the log if the game path contains it. Please do not upload game files.
+
+### Tested setups
+
+- **Tested:** 2560x1440 (1440p, 16:9) and 1600x1200 (4:3), in Wine on macOS.
+- **Not tested yet:** Windows 10 and Windows 11, 1920x1080 (1080p), 3840x2160 (4K), 16:10, and ultrawide 21:9 such as 2560x1080 or 3440x1440. The aspect ratio is calculated from the resolution, so there is no fixed list of supported ones. Reports are welcome.
+
+## What it fixes
+
+- **Race view:** correct aspect ratio, you see more at the sides and the cars are not stretched.
+- **Menu:** centred 4:3 with black bars. Can be turned off.
+- **Car in the menu:** correct proportions.
+- **Career:** labels no longer slide over the amounts when you buy a car at high resolution.
+- **Pause:** the pause box is centred.
+- **Screen before a race:** a thin white line next to a panel is gone.
+- **FOV:** optional field of view multiplier (`FOVFactor`).
+
+## Installation
+
+1. Unpack `RallyXtremeFixCZ.asi` and `RallyXtremeFixCZ.ini` into the game folder, next to `Rally.exe`.
+2. Download the **32-bit** [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases) (`Ultimate-ASI-Loader.zip`, not the `_x64` one) and put its `dinput8.dll` into the same folder. Tested with version 10.1.4.
+3. Start the game and choose your widescreen resolution as "Screen Res" in its display settings.
+
+**Wine on Linux or macOS:** also set the DLL override `dinput8` to `native,builtin`, either in `winecfg` or with `WINEDLLOVERRIDES="dinput8=n,b"`.
+
+**The resolution is not offered?** It is stored in `Data\xtreme.cfg` as two 32-bit little-endian numbers: width at offset 8, height at offset 12. For 1920x1080, those are `80 07 00 00` and `38 04 00 00`. Back up the file, then change them in a hex editor. Your display must support the resolution.
+
+**To uninstall,** delete `RallyXtremeFixCZ.asi`, `.ini` and `.log`, and `dinput8.dll` if no other mod uses it.
+
+## Settings (`RallyXtremeFixCZ.ini`)
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `Enabled` | `true` | `false` turns the fix off |
+| `FOVFactor` | `1.0` | `1.0` keeps the game's own field of view, `1.1` makes it 10% wider. Other values than `1.0` have not been tested in a race. |
+| `MenuPillarbox` | `true` | `true` = 4:3 menu with black bars, `false` = stretched menu |
+
+## Known limits
+
+- The in-race HUD is still stretched on a widescreen display.
+- The pause box keeps its size in pixels, so it looks small at high resolutions.
+- The fix does not touch the intro video.
+- Finishing a race and network play have not been tested.
+
+## Troubleshooting
+
+Look at `RallyXtremeFixCZ.log` in the game folder.
+
+- **No log:** the plugin was not loaded. Check that `dinput8.dll` is the 32-bit one and, in Wine, that the override is set.
+- **`pattern not found`:** your version of the game differs. Please open an issue.
+
+## Building from source
+
+The source is one C file, [`src/RallyXtremeFixCZ.c`](src/RallyXtremeFixCZ.c), which needs only `kernel32`. Released builds use [llvm-mingw 20261215](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261215) (UCRT):
+
+```sh
+LLVM_MINGW=/path/to/llvm-mingw ./build.sh   # builds build/RallyXtremeFixCZ.asi and compares checksums
+./package.sh                                # creates both ZIP files in dist/
+```
+
+With that compiler, `build.sh` produces exactly the released file.
+
+SHA-256 of version 1.2:
+
+```
+100af506337c7778f9ecdba85e297b3da1133e7de924d1e444882cb6e111f665  RallyXtremeFixCZ.asi
+```
+
+Checksums of the ZIP files are in `SHA256SUMS.txt` in each release.
+
+## Credits and license
+
+Based on [RallyChampionshipXtremeFOVFix](https://github.com/alphayellow1/AlphaYellowWidescreenFixes/tree/main/source/fixes/RallyChampionshipXtremeFOVFix) by **AlphaYellow** (MIT). This is a rewrite in C. The original reads the camera FOV from a fixed offset that differs in the Czech version, where races did not start. This one takes the offset from the game code, and adds the menu, career and pause fixes.
+
+[MIT License](LICENSE). This is an unofficial fan project, not connected with the makers or publishers of the game. It contains no game files, so you need your own copy.

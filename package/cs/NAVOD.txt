@@ -1,0 +1,39 @@
+﻿Rally Championship Xtreme: širokoúhlý fix 1.2
+=============================================
+https://github.com/Robinovec/rally-championship-xtreme-widescreen-fix
+
+Závod ve skutečném poměru stran monitoru, menu ve 4:3 s černými okraji.
+Žádný soubor hry se nemění.
+
+VYZKOUŠENO: česká verze z CD, původní Rally.exe s
+MD5 8fbb0c7d3314e504330d01be31c66c66, v rozlišení 2560x1440 ve Wine na macOS.
+
+ZATÍM NEVYZKOUŠENO: anglická verze, další jazykové verze, Windows.
+Napište nám prosím na stránce výše (Issues), jestli vám fix funguje.
+
+INSTALACE
+1. Zkopírujte RallyXtremeFixCZ.asi a RallyXtremeFixCZ.ini do složky hry
+   vedle Rally.exe. (Plugin je pro všechny jazyky stejný.)
+2. Stáhněte 32bitový Ultimate ASI Loader (Ultimate-ASI-Loader.zip, ne x64):
+   https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases
+   Jeho dinput8.dll zkopírujte do stejné složky.
+3. Spusťte hru a v nastavení obrazu vyberte širokoúhlé rozlišení svého
+   monitoru (položka "Screen Res").
+
+Wine (Linux, macOS): navíc nastavte override dinput8 = native,builtin.
+
+NASTAVENÍ je v RallyXtremeFixCZ.ini, vysvětlivky jsou přímo v něm.
+Jiné hodnoty FOVFactor než 1.0 nejsou v závodě vyzkoušené.
+
+NEFUNGUJE TO?
+Podívejte se do RallyXtremeFixCZ.log ve složce hry. Když chybí, plugin se
+nenačetl: zkontrolujte dinput8.dll. "pattern not found" znamená, že se vaše
+verze hry liší.
+
+ODINSTALACE: smažte RallyXtremeFixCZ.asi, .ini, .log, a pokud dinput8.dll
+nepoužívá jiný mod, tak i ten.
+
+Vychází z RallyChampionshipXtremeFOVFix, autor AlphaYellow (MIT):
+https://github.com/alphayellow1/AlphaYellowWidescreenFixes
+Licence: MIT, viz LICENSE.txt. Neoficiální fanouškovský projekt,
+neobsahuje žádné soubory hry.
