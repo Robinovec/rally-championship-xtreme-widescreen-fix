@@ -1,18 +1,22 @@
-Rally Championship Xtreme widescreen fix 1.2
+Rally Championship Xtreme widescreen fix 1.3
 ============================================
 https://github.com/Robinovec/rally-championship-xtreme-widescreen-fix
 
 Races in the real aspect ratio of your screen, menu in 4:3 with black bars.
 No game file is modified.
 
-TESTED WITH: Czech CD version, original Rally.exe with
-MD5 8fbb0c7d3314e504330d01be31c66c66, at 2560x1440 in Wine on macOS.
+TESTED WITH the Czech, English and Polish versions in Wine on macOS.
+Details are in the README on the page above.
 
-NOT TESTED YET: the English version, other language versions, Windows.
+NOT TESTED YET: other language versions, Windows. In an unsupported version
+a short message appears once and the game starts normally.
 Please tell us on the page above (Issues) whether it works for you.
 
+UPDATING FROM 1.2 OR OLDER: the plugin has a new name. First delete the old
+RallyXtremeFixCZ.asi, RallyXtremeFixCZ.ini and RallyXtremeFixCZ.log.
+
 INSTALLATION
-1. Copy RallyXtremeFixCZ.asi and RallyXtremeFixCZ.ini into the game folder,
+1. Copy RallyXtremeWidescreenFix.asi and RallyXtremeWidescreenFix.ini into the game folder,
    next to Rally.exe. (The plugin is the same for all languages.)
 2. Download the 32-bit Ultimate ASI Loader (Ultimate-ASI-Loader.zip, not x64):
    https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases
@@ -22,15 +26,15 @@ INSTALLATION
 
 Wine (Linux, macOS): also set the DLL override dinput8 = native,builtin.
 
-SETTINGS are in RallyXtremeFixCZ.ini and are explained there.
-FOVFactor values other than 1.0 have not been tested in a race.
+SETTINGS are in RallyXtremeWidescreenFix.ini and are explained there.
+In the English version, FOVFactor changes only one of the two cameras.
 
 IT DOES NOT WORK?
-See RallyXtremeFixCZ.log in the game folder. If it is missing, the plugin
+See RallyXtremeWidescreenFix.log in the game folder. If it is missing, the plugin
 was not loaded: check dinput8.dll. "pattern not found" means that your
 version of the game differs.
 
-UNINSTALL: delete RallyXtremeFixCZ.asi, .ini, .log, and dinput8.dll
+UNINSTALL: delete RallyXtremeWidescreenFix.asi, .ini, .log, and dinput8.dll
 if no other mod uses it.
 
 Based on RallyChampionshipXtremeFOVFix by AlphaYellow (MIT):

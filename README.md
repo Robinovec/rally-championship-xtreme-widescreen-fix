@@ -15,22 +15,24 @@ Get the latest version from [Releases](../../releases/latest):
 | `RallyXtremeWidescreenFix-EN.zip` | English |
 | `RallyXtremeWidescreenFix-CZ.zip` | Czech |
 
-The plugin inside is **the same file** in both. It finds the right places in the game by byte patterns, so it is not tied to one language. The "CZ" in the name `RallyXtremeFixCZ.asi` only shows where it started.
+The plugin inside is **the same file** in both. It finds the right places in the game by byte patterns, so it is not tied to one language.
 
 ## Which game version does it work with?
 
 | Version | Status |
 |---|---|
-| Czech CD, original `Rally.exe`, MD5 `8fbb0c7d3314e504330d01be31c66c66` | **Tested** (races driven to the finish; played with a one-byte change that skips the intro; all patterns also match the unmodified file) |
+| Czech CD, original `Rally.exe`, MD5 `8fbb0c7d3314e504330d01be31c66c66` | **Tested** with plugin version 1.2 (races driven to the finish; played with a one-byte change that skips the intro; all patterns also match the unmodified file). Version 1.3 has not been run with it yet. |
 | Polish disc, `Rally.exe` MD5 `7239ffd31ee6edcc9770afc5dfe0b2b6` | **Works** in the menu, career, race and pause. All 12 patterns match. Not driven to the finish yet. |
 | English disc, `Rally.exe` MD5 `f3f236c8a20a5943cbf4ee62d527468f` | **Works** in the menu, career, race and pause. 11 of 12 patterns match, the second camera is missing. That only matters for `FOVFactor`. Not driven to the finish yet. |
 | Other versions | **Not tested yet**, it should work if the game code is similar |
 
-If you have a different version, please [open an issue](../../issues) and say whether it works. Attach `RallyXtremeFixCZ.log` from the game folder and the MD5 of your `Rally.exe` (`certutil -hashfile Rally.exe MD5`). Remove your user name from the log if the game path contains it. Please do not upload game files.
+In an unsupported version, the plugin shows a short message once and turns itself off, or works only partly. The game then starts normally.
+
+If you have a different version, please [open an issue](../../issues) and say whether it works. Attach `RallyXtremeWidescreenFix.log` from the game folder and the MD5 of your `Rally.exe` (`certutil -hashfile Rally.exe MD5`). Remove your user name from the log if the game path contains it. Please do not upload game files.
 
 ### Tested setups
 
-- **Tested:** 2560x1440 (1440p, 16:9) and 1600x1200 (4:3) with the Czech version, 1920x1080 (1080p, 16:9) with the English and Polish versions, all in Wine on macOS.
+- **Tested:** 2560x1440 (1440p, 16:9) and 1600x1200 (4:3) with the Czech version, 1920x1080 (1080p, 16:9) with the English and Polish versions, 1280x720 (720p, 16:9) with the English version, all in Wine on macOS.
 - **Not tested yet:** Windows 10 and Windows 11, 3840x2160 (4K), 16:10, and ultrawide 21:9 such as 2560x1080 or 3440x1440. The aspect ratio is calculated from the resolution, so there is no fixed list of supported ones. Reports are welcome.
 
 ## What it fixes
@@ -41,11 +43,13 @@ If you have a different version, please [open an issue](../../issues) and say wh
 - **Career:** labels no longer slide over the amounts when you buy a car at high resolution.
 - **Pause:** the pause box is centred.
 - **Screen before a race:** a thin white line next to a panel is gone.
-- **FOV:** optional field of view multiplier (`FOVFactor`), currently broken, see [Known limits](#known-limits).
+- **FOV:** optional field of view multiplier (`FOVFactor`).
 
 ## Installation
 
-1. Unpack `RallyXtremeFixCZ.asi` and `RallyXtremeFixCZ.ini` into the game folder, next to `Rally.exe`.
+**Updating from version 1.2 or older?** The plugin has a new name. Delete the old `RallyXtremeFixCZ.asi`, `RallyXtremeFixCZ.ini` and `RallyXtremeFixCZ.log` from the game folder first. If the old plugin is still there, the new one does nothing.
+
+1. Unpack `RallyXtremeWidescreenFix.asi` and `RallyXtremeWidescreenFix.ini` into the game folder, next to `Rally.exe`.
 2. Download the **32-bit** [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases) (`Ultimate-ASI-Loader.zip`, not the `_x64` one) and put its `dinput8.dll` into the same folder. Tested with version 10.1.4.
 3. Start the game and choose your widescreen resolution as "Screen Res" in its display settings.
 
@@ -53,19 +57,20 @@ If you have a different version, please [open an issue](../../issues) and say wh
 
 **The resolution is not offered?** It is stored in `Data\xtreme.cfg` as two 32-bit little-endian numbers: width at offset 8, height at offset 12. For 1920x1080, those are `80 07 00 00` and `38 04 00 00`. Back up the file, then change them in a hex editor. Your display must support the resolution.
 
-**To uninstall,** delete `RallyXtremeFixCZ.asi`, `.ini` and `.log`, and `dinput8.dll` if no other mod uses it.
+**To uninstall,** delete `RallyXtremeWidescreenFix.asi`, `.ini` and `.log`, and `dinput8.dll` if no other mod uses it.
 
-## Settings (`RallyXtremeFixCZ.ini`)
+## Settings (`RallyXtremeWidescreenFix.ini`)
 
 | Setting | Default | Meaning |
 |---|---|---|
 | `Enabled` | `true` | `false` turns the fix off |
-| `FOVFactor` | `1.0` | `1.0` keeps the game's own field of view, `1.1` should make it 10% wider. **Keep `1.0` in version 1.2**, other values crash the game. |
+| `FOVFactor` | `1.0` | `1.0` keeps the game's own field of view, `1.1` makes it 10% wider. In the English version it changes only one of the two cameras. |
 | `MenuPillarbox` | `true` | `true` = 4:3 menu with black bars, `false` = stretched menu |
 
 ## Known limits
 
-- **`FOVFactor` other than `1.0` crashes the game** when a race loads (seen with `1.3` in the English and Polish versions). It is a bug in the plugin that affects every version of the game.
+- In the English version, `FOVFactor` changes only one of the two cameras, because the code of the second one was not found.
+- In Wine, dark spiky triangles can stick out of the car. They come from the driver figures and also appear without this fix.
 - The in-race HUD is still stretched on a widescreen display.
 - The pause box keeps its size in pixels, so it looks small at high resolutions.
 - The fix does not touch the intro video.
@@ -73,26 +78,26 @@ If you have a different version, please [open an issue](../../issues) and say wh
 
 ## Troubleshooting
 
-Look at `RallyXtremeFixCZ.log` in the game folder.
+Look at `RallyXtremeWidescreenFix.log` in the game folder.
 
 - **No log:** the plugin was not loaded. Check that `dinput8.dll` is the 32-bit one and, in Wine, that the override is set.
-- **`pattern not found`:** your version of the game differs. Please open an issue.
+- **`pattern not found`, or a message about an unsupported version:** your version of the game differs. Please open an issue. The message is shown only once, the log is written every time.
 
 ## Building from source
 
-The source is one C file, [`src/RallyXtremeFixCZ.c`](src/RallyXtremeFixCZ.c), which needs only `kernel32`. Released builds use [llvm-mingw 20261215](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261215) (UCRT):
+The source is one C file, [`src/RallyXtremeWidescreenFix.c`](src/RallyXtremeWidescreenFix.c), which needs only `kernel32`. Released builds use [llvm-mingw 20261215](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261215) (UCRT):
 
 ```sh
-LLVM_MINGW=/path/to/llvm-mingw ./build.sh   # builds build/RallyXtremeFixCZ.asi and compares checksums
+LLVM_MINGW=/path/to/llvm-mingw ./build.sh   # builds build/RallyXtremeWidescreenFix.asi and compares checksums
 ./package.sh                                # creates both ZIP files in dist/
 ```
 
 With that compiler, `build.sh` produces exactly the released file.
 
-SHA-256 of version 1.2:
+SHA-256 of version 1.3:
 
 ```
-100af506337c7778f9ecdba85e297b3da1133e7de924d1e444882cb6e111f665  RallyXtremeFixCZ.asi
+83a8793183f9856b0e16bd9b04fc71abca61aa7f03c6461fc6b3b7c4fb22a3cc  RallyXtremeWidescreenFix.asi
 ```
 
 Checksums of the ZIP files are in `SHA256SUMS.txt` in each release.

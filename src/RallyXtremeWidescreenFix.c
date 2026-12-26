@@ -1,6 +1,7 @@
 /*
- * RallyXtremeFixCZ.asi - aspect ratio / FOV fix for Rally Championship Xtreme
- * (Czech CD Rally.exe, Dec 2001; should also work on other builds).
+ * RallyXtremeWidescreenFix.asi - aspect ratio / FOV fix for Rally Championship
+ * Xtreme (Czech, English and Polish Rally.exe; should also work on other builds).
+ * Called RallyXtremeFixCZ.asi up to version 1.2.
  *
  * Rewrite of AlphaYellow's RallyChampionshipXtremeFOVFix (MIT,
  * github.com/alphayellow1/AlphaYellowWidescreenFixes,
@@ -27,10 +28,14 @@
  *  4. Bank box text (v1.2): the career car purchase screen offsets its labels
  *     in raw pixels, so above 800x600 they slide over the amounts. Scaled now.
  *  5. Race pause boxes (v1.2) are centred; they used fixed 800x600 pixels.
- * No other changes. Kernel32 only, no CRT.
+ *  6. Unsupported builds (v1.3): if the code for the picture or, with
+ *     FOVFactor != 1.0, for a camera is not found, a message is shown once
+ *     before the game window opens. Without the aspect ratio code nothing is
+ *     patched at all.
+ * No other changes. Imports kernel32 only, no CRT.
  *
- * Build: i686-w64-mingw32-clang -O2 -shared -nostdlib -o RallyXtremeFixCZ.asi
- *        RallyXtremeFixCZ.c -lkernel32 -Wl,--entry,_DllMain@12
+ * Build: i686-w64-mingw32-clang -O2 -shared -nostdlib -o RallyXtremeWidescreenFix.asi
+ *        RallyXtremeWidescreenFix.c -lkernel32 -Wl,--entry,_DllMain@12
  */
 #include <windows.h>
 
@@ -43,6 +48,8 @@ static float g_fovFactor = 1.0f;
 static float g_tmp;
 static int *g_pWidth, *g_pHeight;
 static LONG g_started;
+static int g_missing; /* 1 = part of the fix has no matching code, 2 = fix is off */
+static char g_ini[MAX_PATH];
 
 /* ---------- tiny helpers (no CRT) ---------- */
 static int slen(const char *s) { int n = 0; while (s[n]) n++; return n; }
@@ -130,14 +137,15 @@ static void readcfg(void) {
     }
 }
 
-static void patch_aspect(void) {
+static int patch_aspect(void) {
     static const short p[] = {0xD8, 0x0D, -1, -1, -1, -1, 0x53, 0x8B, 0x5C, 0x24};
     BYTE *a = scan(p, 10); BYTE nb[4];
-    if ((DWORD)a <= 1) { logs(a ? "Aspect: pattern ambiguous, skipped" : "Aspect: pattern not found, skipped", 0); return; }
+    if ((DWORD)a <= 1) { logs(a ? "Aspect: pattern ambiguous, skipped" : "Aspect: pattern not found, skipped", 0); return 0; }
     logx("Aspect: fmul [const] at ", (DWORD)a);
     logx("Aspect: original constant address ", get32(a + 2));
     put32(nb, (DWORD)&g_aspect);
     if (writemem(a + 2, nb, 4)) logx("Aspect: now reads our float at ", (DWORD)&g_aspect);
+    return 1;
 }
 
 static void patch_livesize(void) {
@@ -151,7 +159,8 @@ static void patch_livesize(void) {
 }
 
 static BYTE *cave_alloc(void) { return (BYTE *)VirtualAlloc(0, 4096, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE); }
-static void jmp_rel(BYTE *at, BYTE *to) { at[0] = 0xE9; put32(at + 1, (DWORD)(to - (at + 5))); }
+/* Write "jmp to" into buf; the instruction will run at address at. */
+static void jmp_rel(BYTE *buf, const BYTE *at, const BYTE *to) { buf[0] = 0xE9; put32(buf + 1, (DWORD)(to - (at + 5))); }
 
 static void patch_fov(void) {
     static const short p1[] = {0x8B, 0x8F, -1, -1, -1, -1, 0xD9, 0x1C, 0x24}; /* mov ecx,[edi+disp32]; fstp [esp] */
@@ -162,6 +171,7 @@ static void patch_fov(void) {
     if ((DWORD)a2 > 1) { logx("Camera FOV 2 at ", (DWORD)a2); logx("Camera FOV 2 reads esi+", a2[2]); }
     else logs("Camera FOV 2: pattern not found", 0);
     if (g_fovFactor > 0.999f && g_fovFactor < 1.001f) { logs("FOVFactor = 1.0: camera FOV left untouched", 0); return; }
+    if ((DWORD)a1 <= 1 || (DWORD)a2 <= 1) g_missing |= 1;
     if (!(c = cave_alloc())) return;
     if ((DWORD)a1 > 1) { /* fld [edi+d32]; fmul [f]; fstp [tmp]; mov ecx,[tmp]; jmp a1+6 */
         n = 0;
@@ -169,8 +179,8 @@ static void patch_fov(void) {
         c[n++] = 0xD8; c[n++] = 0x0D; put32(c + n, (DWORD)&g_fovFactor); n += 4;
         c[n++] = 0xD9; c[n++] = 0x1D; put32(c + n, (DWORD)&g_tmp); n += 4;
         c[n++] = 0x8B; c[n++] = 0x0D; put32(c + n, (DWORD)&g_tmp); n += 4;
-        jmp_rel(c + n, a1 + 6);
-        jmp_rel(j, c); j[5] = 0x90;
+        jmp_rel(c + n, c + n, a1 + 6);
+        jmp_rel(j, a1, c); j[5] = 0x90;
         if (writemem(a1, j, 6)) logs("Camera FOV 1 hooked", 0);
         c += 64;
     }
@@ -181,8 +191,8 @@ static void patch_fov(void) {
         c[n++] = 0xD9; c[n++] = 0x1D; put32(c + n, (DWORD)&g_tmp); n += 4;
         c[n++] = 0xA1; put32(c + n, (DWORD)&g_tmp); n += 4;
         c[n++] = 0x8B; c[n++] = 0x0E;
-        jmp_rel(c + n, a2 + 5);
-        jmp_rel(j, c);
+        jmp_rel(c + n, c + n, a2 + 5);
+        jmp_rel(j, a2, c);
         if (writemem(a2, j, 5)) logs("Camera FOV 2 hooked", 0);
     }
 }
@@ -294,7 +304,7 @@ static void patch_menu(void) {
     logx("Menu 4:3: EndScene call ", (DWORD)e);
     logx("Menu 4:3: SetViewport call ", (DWORD)v);
     if ((DWORD)b <= 1 || (DWORD)e <= 1 || (DWORD)v <= 1 || !g_pWidth || !(c = cave_alloc())) {
-        logs("Menu 4:3: patterns not found, skipped", 0); return;
+        logs("Menu 4:3: patterns not found, skipped", 0); g_missing |= 1; return;
     }
     /* stub: [esp]=ret, [esp+4]=dev, [esp+8]=caller of the BeginScene wrapper */
     c[n++] = 0xFF; c[n++] = 0x74; c[n++] = 0x24; c[n++] = 0x08; /* push [esp+8] */
@@ -360,6 +370,56 @@ static void place_pause(int w, int h) {
     }
 }
 
+/* ---------- message for unsupported game versions ---------- */
+typedef int (WINAPI *MsgFn)(HWND, LPCSTR, LPCSTR, UINT);
+typedef HWND (WINAPI *CreateFn)(DWORD, LPCSTR, LPCSTR, DWORD, int, int, int, int, HWND, HMENU, HINSTANCE, LPVOID);
+static CreateFn g_createOrig;
+static LONG g_warned;
+static void warn(void) {
+    MsgFn box = (MsgFn)GetProcAddress(GetModuleHandleA("user32.dll"), "MessageBoxA");
+    char id[24], old[24], t[640];
+    /* once per game version and kind of problem, remembered in the ini */
+    hex32(id, ((IMAGE_NT_HEADERS *)(g_base + ((IMAGE_DOS_HEADER *)g_base)->e_lfanew))->FileHeader.TimeDateStamp);
+    scat(id, g_missing & 2 ? "-off" : "-partial");
+    GetPrivateProfileStringA("State", "MessageShown", "", old, sizeof old, g_ini);
+    if (lstrcmpiA(id, old) == 0) { logs("Message: already shown before", 0); return; }
+    WritePrivateProfileStringA("State", "MessageShown", id, g_ini);
+    if (!box) return;
+    logs("Message: shown", 0);
+    t[0] = 0;
+    scat(t, "This version of Rally Championship Xtreme is not supported yet.\n\n");
+    scat(t, g_missing & 2 ? "The widescreen fix is turned off." : "The widescreen fix works only partly.");
+    scat(t, " The game will now start normally.\n\n"
+            "Please open an issue and attach RallyXtremeWidescreenFix.log from the game folder:\n"
+            "https://github.com/Robinovec/rally-championship-xtreme-widescreen-fix/issues\n\n"
+            "This message is shown only once.");
+    box(0, t, "Rally Championship Xtreme Widescreen Fix 1.3", MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND);
+}
+/* The game's first CreateWindowExA call: its own thread, no loader lock and
+ * no full-screen window yet, so the message cannot get stuck behind the game. */
+static HWND WINAPI my_create(DWORD ex, LPCSTR cls, LPCSTR name, DWORD st, int x, int y, int w, int h,
+                             HWND par, HMENU menu, HINSTANCE inst, LPVOID p) {
+    if (InterlockedExchange(&g_warned, 1) == 0) warn();
+    return g_createOrig(ex, cls, name, st, x, y, w, h, par, menu, inst, p);
+}
+static void arm_warning(IMAGE_NT_HEADERS *nt) {
+    IMAGE_IMPORT_DESCRIPTOR *d; DWORD rva = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress;
+    if (!g_missing) return;
+    logs(g_missing & 2 ? "Unsupported game version: fix is off" : "Unsupported game version: fix is partial", 0);
+    for (d = (IMAGE_IMPORT_DESCRIPTOR *)(g_base + rva); rva && d->Name; d++) {
+        DWORD *names = (DWORD *)(g_base + d->OriginalFirstThunk), *iat = (DWORD *)(g_base + d->FirstThunk); int i;
+        if (!d->OriginalFirstThunk || lstrcmpiA((char *)(g_base + d->Name), "user32.dll") != 0) continue;
+        for (i = 0; names[i]; i++)
+            if (!(names[i] & 0x80000000) && lstrcmpiA((char *)(g_base + names[i] + 2), "CreateWindowExA") == 0) {
+                BYTE t[4];
+                g_createOrig = (CreateFn)iat[i]; put32(t, (DWORD)&my_create);
+                if (writemem((BYTE *)&iat[i], t, 4)) logs("Message: armed", 0);
+                return;
+            }
+    }
+    logs("Message: CreateWindowExA import not found", 0);
+}
+
 static DWORD WINAPI watcher(LPVOID unused) {
     int lw = 0, lh = 0; char t[64];
     (void)unused;
@@ -385,15 +445,19 @@ static void start(void) {
     GetModuleFileNameA(g_self, dir, MAX_PATH);
     for (i = slen(dir); i > 0 && dir[i - 1] != '\\' && dir[i - 1] != '/'; i--) ;
     dir[i] = 0;
-    path[0] = 0; scat(path, dir); scat(path, "RallyXtremeFixCZ.log");
+    path[0] = 0; scat(path, dir); scat(path, "RallyXtremeWidescreenFix.log");
     g_log = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, 0, 0);
-    logs("RallyXtremeFixCZ 1.2 (pattern-based rewrite of AlphaYellow FOV fix)", 0);
+    logs("RallyXtremeWidescreenFix 1.3 (pattern-based rewrite of AlphaYellow FOV fix)", 0);
 
     GetModuleFileNameA(0, exe, MAX_PATH); logs("Process: ", exe);
     for (i = slen(exe); i > 0 && exe[i - 1] != '\\'; i--) ;
     if (lstrcmpiA(exe + i, "Rally.exe") != 0) { logs("Not Rally.exe, doing nothing", 0); return; }
 
-    path[0] = 0; scat(path, dir); scat(path, "RallyXtremeFixCZ.ini");
+    if (GetModuleHandleA("RallyXtremeFixCZ.asi")) {
+        logs("Old RallyXtremeFixCZ.asi is loaded too, doing nothing. Delete RallyXtremeFixCZ.*", 0); return;
+    }
+
+    path[0] = 0; scat(path, dir); scat(path, "RallyXtremeWidescreenFix.ini"); scat(g_ini, path);
     GetPrivateProfileStringA("Fix", "Enabled", "true", v, sizeof v, path);
     if (v[0] == 'f' || v[0] == 'F' || v[0] == '0') { logs("Disabled in ini", 0); return; }
     GetPrivateProfileStringA("Settings", "FOVFactor", "1.0", v, sizeof v, path);
@@ -411,12 +475,15 @@ static void start(void) {
     logx("Rally.exe base ", (DWORD)g_base);
 
     readcfg();
-    patch_aspect();
+    if (!patch_aspect()) {
+        g_missing = 2; arm_warning(nt); logs("Done, nothing patched", 0); return;
+    }
     patch_livesize();
     patch_fov();
     patch_menu();
     patch_pause();
     patch_bank();
+    arm_warning(nt);
     if (g_pWidth) CloseHandle(CreateThread(0, 0, watcher, 0, 0, 0));
     logs("Done", 0);
 }
