@@ -22,16 +22,16 @@ Plugin uvnitř je v obou **stejný soubor**. Správná místa ve hře hledá pod
 | Verze | Stav |
 |---|---|
 | České CD, původní `Rally.exe`, MD5 `8fbb0c7d3314e504330d01be31c66c66` | **Vyzkoušeno** (včetně dojetí závodu do cíle; hráno s úpravou jednoho bajtu, která přeskočí intro; všechny vzory sedí i na neupravený soubor) |
-| Polský disk, `Rally.exe` MD5 `7239ffd31ee6edcc9770afc5dfe0b2b6` | **V závodě zatím nevyzkoušeno.** Plugin se načte a najde všech 12 vzorů. |
-| Anglický disk, `Rally.exe` MD5 `f3f236c8a20a5943cbf4ee62d527468f` | **Ve hře zatím nevyzkoušeno.** V souboru sedí 11 z 12 vzorů. Chybí druhá kamera, takže by `FOVFactor` změnil jen jednu ze dvou kamer. Při výchozí hodnotě `1.0` to nemá vliv. |
+| Polský disk, `Rally.exe` MD5 `7239ffd31ee6edcc9770afc5dfe0b2b6` | **Funguje** menu, kariéra, závod i pauza. Sedí všech 12 vzorů. Dojetí do cíle zatím nevyzkoušeno. |
+| Anglický disk, `Rally.exe` MD5 `f3f236c8a20a5943cbf4ee62d527468f` | **Funguje** menu, kariéra, závod i pauza. Sedí 11 z 12 vzorů, chybí druhá kamera. Vadí to jen u `FOVFactor`. Dojetí do cíle zatím nevyzkoušeno. |
 | Jiné verze | **Zatím nevyzkoušeno**, fungovat by měl, pokud je kód hry podobný |
 
-Máte anglickou nebo jinou verzi? [Napište prosím do Issues](../../issues), jestli fix funguje. Přiložte `RallyXtremeFixCZ.log` ze složky hry a MD5 svého `Rally.exe` (`certutil -hashfile Rally.exe MD5`). Pokud je v cestě ke hře vaše uživatelské jméno, z logu ho smažte. Soubory hry prosím nenahrávejte.
+Máte jinou verzi? [Napište prosím do Issues](../../issues), jestli fix funguje. Přiložte `RallyXtremeFixCZ.log` ze složky hry a MD5 svého `Rally.exe` (`certutil -hashfile Rally.exe MD5`). Pokud je v cestě ke hře vaše uživatelské jméno, z logu ho smažte. Soubory hry prosím nenahrávejte.
 
 ### Vyzkoušené sestavy
 
-- **Vyzkoušeno:** 2560x1440 (1440p, 16:9) a 1600x1200 (4:3) ve Wine na macOS.
-- **Zatím nevyzkoušeno:** Windows 10 a Windows 11, 1920x1080 (1080p, Full HD), 3840x2160 (4K), 16:10 a ultraširoké 21:9, třeba 2560x1080 nebo 3440x1440. Poměr stran se počítá z rozlišení, takže žádný pevný seznam podporovaných není. Budeme rádi za zkušenosti.
+- **Vyzkoušeno:** 2560x1440 (1440p, 16:9) a 1600x1200 (4:3) s českou verzí, 1920x1080 (1080p, Full HD, 16:9) s anglickou a polskou verzí, vše ve Wine na macOS.
+- **Zatím nevyzkoušeno:** Windows 10 a Windows 11, 3840x2160 (4K), 16:10 a ultraširoké 21:9, třeba 2560x1080 nebo 3440x1440. Poměr stran se počítá z rozlišení, takže žádný pevný seznam podporovaných není. Budeme rádi za zkušenosti.
 
 ## Co opravuje
 
@@ -41,7 +41,7 @@ Máte anglickou nebo jinou verzi? [Napište prosím do Issues](../../issues), je
 - **Kariéra:** při nákupu auta ve vysokém rozlišení už popisky nenajíždějí na částky.
 - **Pauza:** okno pauzy je uprostřed.
 - **Obrazovka před závodem:** zmizela tenká bílá čára vedle panelu.
-- **FOV:** volitelný násobek zorného úhlu (`FOVFactor`).
+- **FOV:** volitelný násobek zorného úhlu (`FOVFactor`), zatím nefunguje, viz [Známá omezení](#známá-omezení).
 
 ## Instalace
 
@@ -60,11 +60,12 @@ Máte anglickou nebo jinou verzi? [Napište prosím do Issues](../../issues), je
 | Položka | Výchozí | Význam |
 |---|---|---|
 | `Enabled` | `true` | `false` fix vypne |
-| `FOVFactor` | `1.0` | `1.0` nechá původní zorný úhel hry, `1.1` ho rozšíří o 10 %. Jiné hodnoty než `1.0` nejsou v závodě vyzkoušené. |
+| `FOVFactor` | `1.0` | `1.0` nechá původní zorný úhel hry, `1.1` ho má rozšířit o 10 %. **Ve verzi 1.2 nechte `1.0`**, jiné hodnoty hru shodí. |
 | `MenuPillarbox` | `true` | `true` = menu 4:3 s černými okraji, `false` = roztažené menu |
 
 ## Známá omezení
 
+- **`FOVFactor` jiný než `1.0` hru shodí** při načítání závodu (zjištěno s `1.3` v anglické a polské verzi). Je to chyba pluginu, která se týká všech verzí hry.
 - Ukazatele v závodě (HUD) jsou na širokém obraze pořád roztažené.
 - Okno pauzy má pevnou velikost v pixelech, takže je ve vysokém rozlišení malé.
 - Intro video fix neřeší.

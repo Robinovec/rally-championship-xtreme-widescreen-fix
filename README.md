@@ -22,16 +22,16 @@ The plugin inside is **the same file** in both. It finds the right places in the
 | Version | Status |
 |---|---|
 | Czech CD, original `Rally.exe`, MD5 `8fbb0c7d3314e504330d01be31c66c66` | **Tested** (races driven to the finish; played with a one-byte change that skips the intro; all patterns also match the unmodified file) |
-| Polish disc, `Rally.exe` MD5 `7239ffd31ee6edcc9770afc5dfe0b2b6` | **Not tested in a race yet.** The plugin loads and finds all 12 patterns. |
-| English disc, `Rally.exe` MD5 `f3f236c8a20a5943cbf4ee62d527468f` | **Not tested in the game yet.** 11 of 12 patterns match the file. The missing one is the second camera, so `FOVFactor` would change only one of the two cameras. It has no effect at the default `1.0`. |
+| Polish disc, `Rally.exe` MD5 `7239ffd31ee6edcc9770afc5dfe0b2b6` | **Works** in the menu, career, race and pause. All 12 patterns match. Not driven to the finish yet. |
+| English disc, `Rally.exe` MD5 `f3f236c8a20a5943cbf4ee62d527468f` | **Works** in the menu, career, race and pause. 11 of 12 patterns match, the second camera is missing. That only matters for `FOVFactor`. Not driven to the finish yet. |
 | Other versions | **Not tested yet**, it should work if the game code is similar |
 
-If you have an English or another version, please [open an issue](../../issues) and say whether it works. Attach `RallyXtremeFixCZ.log` from the game folder and the MD5 of your `Rally.exe` (`certutil -hashfile Rally.exe MD5`). Remove your user name from the log if the game path contains it. Please do not upload game files.
+If you have a different version, please [open an issue](../../issues) and say whether it works. Attach `RallyXtremeFixCZ.log` from the game folder and the MD5 of your `Rally.exe` (`certutil -hashfile Rally.exe MD5`). Remove your user name from the log if the game path contains it. Please do not upload game files.
 
 ### Tested setups
 
-- **Tested:** 2560x1440 (1440p, 16:9) and 1600x1200 (4:3), in Wine on macOS.
-- **Not tested yet:** Windows 10 and Windows 11, 1920x1080 (1080p), 3840x2160 (4K), 16:10, and ultrawide 21:9 such as 2560x1080 or 3440x1440. The aspect ratio is calculated from the resolution, so there is no fixed list of supported ones. Reports are welcome.
+- **Tested:** 2560x1440 (1440p, 16:9) and 1600x1200 (4:3) with the Czech version, 1920x1080 (1080p, 16:9) with the English and Polish versions, all in Wine on macOS.
+- **Not tested yet:** Windows 10 and Windows 11, 3840x2160 (4K), 16:10, and ultrawide 21:9 such as 2560x1080 or 3440x1440. The aspect ratio is calculated from the resolution, so there is no fixed list of supported ones. Reports are welcome.
 
 ## What it fixes
 
@@ -41,7 +41,7 @@ If you have an English or another version, please [open an issue](../../issues) 
 - **Career:** labels no longer slide over the amounts when you buy a car at high resolution.
 - **Pause:** the pause box is centred.
 - **Screen before a race:** a thin white line next to a panel is gone.
-- **FOV:** optional field of view multiplier (`FOVFactor`).
+- **FOV:** optional field of view multiplier (`FOVFactor`), currently broken, see [Known limits](#known-limits).
 
 ## Installation
 
@@ -60,11 +60,12 @@ If you have an English or another version, please [open an issue](../../issues) 
 | Setting | Default | Meaning |
 |---|---|---|
 | `Enabled` | `true` | `false` turns the fix off |
-| `FOVFactor` | `1.0` | `1.0` keeps the game's own field of view, `1.1` makes it 10% wider. Other values than `1.0` have not been tested in a race. |
+| `FOVFactor` | `1.0` | `1.0` keeps the game's own field of view, `1.1` should make it 10% wider. **Keep `1.0` in version 1.2**, other values crash the game. |
 | `MenuPillarbox` | `true` | `true` = 4:3 menu with black bars, `false` = stretched menu |
 
 ## Known limits
 
+- **`FOVFactor` other than `1.0` crashes the game** when a race loads (seen with `1.3` in the English and Polish versions). It is a bug in the plugin that affects every version of the game.
 - The in-race HUD is still stretched on a widescreen display.
 - The pause box keeps its size in pixels, so it looks small at high resolutions.
 - The fix does not touch the intro video.
