@@ -21,8 +21,10 @@ The plugin inside is **the same file** in both. It finds the right places in the
 
 | Version | Status |
 |---|---|
-| Czech CD, original `Rally.exe`, MD5 `8fbb0c7d3314e504330d01be31c66c66` | **Tested** (played with a one-byte change that skips the intro; all patterns also match the unmodified file) |
-| English and other versions | **Not tested yet**, it should work if the game code is similar |
+| Czech CD, original `Rally.exe`, MD5 `8fbb0c7d3314e504330d01be31c66c66` | **Tested** (races driven to the finish; played with a one-byte change that skips the intro; all patterns also match the unmodified file) |
+| Polish disc, `Rally.exe` MD5 `7239ffd31ee6edcc9770afc5dfe0b2b6` | **Not tested in a race yet.** The plugin loads and finds all 12 patterns. |
+| English disc, `Rally.exe` MD5 `f3f236c8a20a5943cbf4ee62d527468f` | **Not tested in the game yet.** 11 of 12 patterns match the file. The missing one is the second camera, so `FOVFactor` would change only one of the two cameras. It has no effect at the default `1.0`. |
+| Other versions | **Not tested yet**, it should work if the game code is similar |
 
 If you have an English or another version, please [open an issue](../../issues) and say whether it works. Attach `RallyXtremeFixCZ.log` from the game folder and the MD5 of your `Rally.exe` (`certutil -hashfile Rally.exe MD5`). Remove your user name from the log if the game path contains it. Please do not upload game files.
 
@@ -66,7 +68,7 @@ If you have an English or another version, please [open an issue](../../issues) 
 - The in-race HUD is still stretched on a widescreen display.
 - The pause box keeps its size in pixels, so it looks small at high resolutions.
 - The fix does not touch the intro video.
-- Finishing a race and network play have not been tested.
+- Network play has not been tested.
 
 ## Troubleshooting
 

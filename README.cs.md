@@ -21,8 +21,10 @@ Plugin uvnitř je v obou **stejný soubor**. Správná místa ve hře hledá pod
 
 | Verze | Stav |
 |---|---|
-| České CD, původní `Rally.exe`, MD5 `8fbb0c7d3314e504330d01be31c66c66` | **Vyzkoušeno** (hráno s úpravou jednoho bajtu, která přeskočí intro; všechny vzory sedí i na neupravený soubor) |
-| Anglická a jiné verze | **Zatím nevyzkoušeno**, fungovat by měl, pokud je kód hry podobný |
+| České CD, původní `Rally.exe`, MD5 `8fbb0c7d3314e504330d01be31c66c66` | **Vyzkoušeno** (včetně dojetí závodu do cíle; hráno s úpravou jednoho bajtu, která přeskočí intro; všechny vzory sedí i na neupravený soubor) |
+| Polský disk, `Rally.exe` MD5 `7239ffd31ee6edcc9770afc5dfe0b2b6` | **V závodě zatím nevyzkoušeno.** Plugin se načte a najde všech 12 vzorů. |
+| Anglický disk, `Rally.exe` MD5 `f3f236c8a20a5943cbf4ee62d527468f` | **Ve hře zatím nevyzkoušeno.** V souboru sedí 11 z 12 vzorů. Chybí druhá kamera, takže by `FOVFactor` změnil jen jednu ze dvou kamer. Při výchozí hodnotě `1.0` to nemá vliv. |
+| Jiné verze | **Zatím nevyzkoušeno**, fungovat by měl, pokud je kód hry podobný |
 
 Máte anglickou nebo jinou verzi? [Napište prosím do Issues](../../issues), jestli fix funguje. Přiložte `RallyXtremeFixCZ.log` ze složky hry a MD5 svého `Rally.exe` (`certutil -hashfile Rally.exe MD5`). Pokud je v cestě ke hře vaše uživatelské jméno, z logu ho smažte. Soubory hry prosím nenahrávejte.
 
@@ -66,7 +68,7 @@ Máte anglickou nebo jinou verzi? [Napište prosím do Issues](../../issues), je
 - Ukazatele v závodě (HUD) jsou na širokém obraze pořád roztažené.
 - Okno pauzy má pevnou velikost v pixelech, takže je ve vysokém rozlišení malé.
 - Intro video fix neřeší.
-- Dojetí závodu do cíle a hra po síti nejsou vyzkoušené.
+- Hra po síti není vyzkoušená.
 
 ## Když to nefunguje
 
