@@ -21,9 +21,9 @@ Plugin uvnitř je v obou **stejný soubor**. Správná místa ve hře hledá pod
 
 | Verze | Stav |
 |---|---|
-| České CD, původní `Rally.exe`, MD5 `8fbb0c7d3314e504330d01be31c66c66` | **Vyzkoušeno** s pluginem 1.2 (včetně dojetí závodu do cíle; hráno s úpravou jednoho bajtu, která přeskočí intro; všechny vzory sedí i na neupravený soubor). S verzí 1.3 zatím nespuštěno. |
-| Polský disk, `Rally.exe` MD5 `7239ffd31ee6edcc9770afc5dfe0b2b6` | **Funguje** menu, kariéra, závod i pauza. Sedí všech 12 vzorů. Dojetí do cíle zatím nevyzkoušeno. |
-| Anglický disk, `Rally.exe` MD5 `f3f236c8a20a5943cbf4ee62d527468f` | **Funguje** menu, kariéra, závod i pauza. Sedí 11 z 12 vzorů, chybí druhá kamera. Vadí to jen u `FOVFactor`. Dojetí do cíle zatím nevyzkoušeno. |
+| České CD, původní `Rally.exe`, MD5 `8fbb0c7d3314e504330d01be31c66c66` | **Vyzkoušeno** s pluginem 1.2 (včetně dojetí závodu do cíle; hráno s úpravou jednoho bajtu, která přeskočí intro; všechny vzory sedí i na neupravený soubor). Hráno i s verzí 1.3. Verze 1.4 zatím spuštěná nebyla. |
+| Polský disk, `Rally.exe` MD5 `7239ffd31ee6edcc9770afc5dfe0b2b6` | **Funguje** menu, kariéra, závod i pauza. Sedí všech 13 vzorů. Dojetí do cíle zatím nevyzkoušeno. |
+| Anglický disk, `Rally.exe` MD5 `f3f236c8a20a5943cbf4ee62d527468f` | **Funguje** menu, kariéra, závod i pauza. Sedí 12 z 13 vzorů, chybí druhá kamera. Vadí to jen u `FOVFactor`. Dojetí do cíle zatím nevyzkoušeno. |
 | Jiné verze | **Zatím nevyzkoušeno**, fungovat by měl, pokud je kód hry podobný |
 
 V nepodporované verzi plugin jednou ukáže krátké okno (anglicky) a vypne se, nebo funguje jen částečně. Hra se pak normálně spustí.
@@ -43,6 +43,7 @@ Máte jinou verzi? [Napište prosím do Issues](../../issues), jestli fix funguj
 - **Kariéra:** při nákupu auta ve vysokém rozlišení už popisky nenajíždějí na částky.
 - **Pauza:** okno pauzy je uprostřed.
 - **Obrazovka před závodem:** zmizela tenká bílá čára vedle panelu.
+- **Úvodní video:** ve výchozím nastavení se přeskočí, protože přepíná obraz do 640x480 a může minimalizovat okno hry. Hra jde rovnou do menu.
 - **FOV:** volitelný násobek zorného úhlu (`FOVFactor`).
 
 ## Instalace
@@ -66,14 +67,15 @@ Máte jinou verzi? [Napište prosím do Issues](../../issues), jestli fix funguj
 | `Enabled` | `true` | `false` fix vypne |
 | `FOVFactor` | `1.0` | `1.0` nechá původní zorný úhel hry, `1.1` ho rozšíří o 10 %. V anglické verzi změní jen jednu ze dvou kamer. |
 | `MenuPillarbox` | `true` | `true` = menu 4:3 s černými okraji, `false` = roztažené menu |
+| `SkipIntro` | `true` | `true` = přeskočit úvodní video, `false` = přehrát ho. V `.ini` ze starší verze tento řádek není, video se pak přeskočí. |
 
 ## Známá omezení
 
 - V anglické verzi mění `FOVFactor` jen jednu ze dvou kamer, protože kód té druhé se nenašel.
-- Ve Wine můžou z auta trčet tmavé špičaté trojúhelníky. Patří k postavám jezdců a objevují se i bez tohoto fixu.
+- **Wine, anglická a polská verze:** postavy jezdců se můžou vykreslit špatně (z auta trčí tmavé špičaté trojúhelníky) a závod se může sekat. Tyto verze používají softwarové zpracování vrcholů, které Wine neumí. Děje se to i bez tohoto fixu. České verze se to netýká.
 - Ukazatele v závodě (HUD) jsou na širokém obraze pořád roztažené.
 - Okno pauzy má pevnou velikost v pixelech, takže je ve vysokém rozlišení malé.
-- Intro video fix neřeší.
+- Se `SkipIntro=false` se úvodní video přehraje jako v původní hře, včetně přepnutí do 640x480.
 - Hra po síti není vyzkoušená.
 
 ## Když to nefunguje
@@ -94,10 +96,10 @@ LLVM_MINGW=/cesta/k/llvm-mingw ./build.sh   # přeloží build/RallyXtremeWidesc
 
 S tímto překladačem vytvoří `build.sh` přesně stejný soubor, jaký je ve vydání.
 
-SHA-256 verze 1.3:
+SHA-256 verze 1.4:
 
 ```
-83a8793183f9856b0e16bd9b04fc71abca61aa7f03c6461fc6b3b7c4fb22a3cc  RallyXtremeWidescreenFix.asi
+d37396521d08f9dec71ce970ac5681f42667d774472bcd54c76384043ef1a46c  RallyXtremeWidescreenFix.asi
 ```
 
 Kontrolní součty ZIP souborů jsou u každého vydání v `SHA256SUMS.txt`.

@@ -21,9 +21,9 @@ The plugin inside is **the same file** in both. It finds the right places in the
 
 | Version | Status |
 |---|---|
-| Czech CD, original `Rally.exe`, MD5 `8fbb0c7d3314e504330d01be31c66c66` | **Tested** with plugin version 1.2 (races driven to the finish; played with a one-byte change that skips the intro; all patterns also match the unmodified file). Version 1.3 has not been run with it yet. |
-| Polish disc, `Rally.exe` MD5 `7239ffd31ee6edcc9770afc5dfe0b2b6` | **Works** in the menu, career, race and pause. All 12 patterns match. Not driven to the finish yet. |
-| English disc, `Rally.exe` MD5 `f3f236c8a20a5943cbf4ee62d527468f` | **Works** in the menu, career, race and pause. 11 of 12 patterns match, the second camera is missing. That only matters for `FOVFactor`. Not driven to the finish yet. |
+| Czech CD, original `Rally.exe`, MD5 `8fbb0c7d3314e504330d01be31c66c66` | **Tested** with plugin version 1.2 (races driven to the finish; played with a one-byte change that skips the intro; all patterns also match the unmodified file). Version 1.3 was played too. Version 1.4 has not been run yet. |
+| Polish disc, `Rally.exe` MD5 `7239ffd31ee6edcc9770afc5dfe0b2b6` | **Works** in the menu, career, race and pause. All 13 patterns match. Not driven to the finish yet. |
+| English disc, `Rally.exe` MD5 `f3f236c8a20a5943cbf4ee62d527468f` | **Works** in the menu, career, race and pause. 12 of 13 patterns match, the second camera is missing. That only matters for `FOVFactor`. Not driven to the finish yet. |
 | Other versions | **Not tested yet**, it should work if the game code is similar |
 
 In an unsupported version, the plugin shows a short message once and turns itself off, or works only partly. The game then starts normally.
@@ -43,6 +43,7 @@ If you have a different version, please [open an issue](../../issues) and say wh
 - **Career:** labels no longer slide over the amounts when you buy a car at high resolution.
 - **Pause:** the pause box is centred.
 - **Screen before a race:** a thin white line next to a panel is gone.
+- **Intro video:** skipped by default, because it switches the screen to 640x480 and can minimise the game window. The game goes straight to the menu.
 - **FOV:** optional field of view multiplier (`FOVFactor`).
 
 ## Installation
@@ -66,14 +67,15 @@ If you have a different version, please [open an issue](../../issues) and say wh
 | `Enabled` | `true` | `false` turns the fix off |
 | `FOVFactor` | `1.0` | `1.0` keeps the game's own field of view, `1.1` makes it 10% wider. In the English version it changes only one of the two cameras. |
 | `MenuPillarbox` | `true` | `true` = 4:3 menu with black bars, `false` = stretched menu |
+| `SkipIntro` | `true` | `true` = skip the intro video, `false` = play it. An `.ini` from an older version does not have this line, the video is then skipped. |
 
 ## Known limits
 
 - In the English version, `FOVFactor` changes only one of the two cameras, because the code of the second one was not found.
-- In Wine, dark spiky triangles can stick out of the car. They come from the driver figures and also appear without this fix.
+- **Wine, English and Polish versions:** the driver figures can be drawn wrong (dark spiky triangles sticking out of the car) and the race may stutter. These versions use software vertex processing, which Wine does not support. It also happens without this fix. The Czech version is not affected.
 - The in-race HUD is still stretched on a widescreen display.
 - The pause box keeps its size in pixels, so it looks small at high resolutions.
-- The fix does not touch the intro video.
+- With `SkipIntro=false`, the intro video plays as in the original game, including the switch to 640x480.
 - Network play has not been tested.
 
 ## Troubleshooting
@@ -94,10 +96,10 @@ LLVM_MINGW=/path/to/llvm-mingw ./build.sh   # builds build/RallyXtremeWidescreen
 
 With that compiler, `build.sh` produces exactly the released file.
 
-SHA-256 of version 1.3:
+SHA-256 of version 1.4:
 
 ```
-83a8793183f9856b0e16bd9b04fc71abca61aa7f03c6461fc6b3b7c4fb22a3cc  RallyXtremeWidescreenFix.asi
+d37396521d08f9dec71ce970ac5681f42667d774472bcd54c76384043ef1a46c  RallyXtremeWidescreenFix.asi
 ```
 
 Checksums of the ZIP files are in `SHA256SUMS.txt` in each release.

@@ -1,4 +1,4 @@
-﻿Rally Championship Xtreme: širokoúhlý fix 1.3
+﻿Rally Championship Xtreme: širokoúhlý fix 1.4
 =============================================
 https://github.com/Robinovec/rally-championship-xtreme-widescreen-fix
 
@@ -28,6 +28,10 @@ Wine (Linux, macOS): navíc nastavte override dinput8 = native,builtin.
 
 NASTAVENÍ je v RallyXtremeWidescreenFix.ini, vysvětlivky jsou přímo v něm.
 V anglické verzi mění FOVFactor jen jednu ze dvou kamer.
+Úvodní video se přeskočí. Když ho chcete přehrát, nastavte SkipIntro=false.
+
+WINE, ANGLICKÁ A POLSKÁ VERZE: postavy jezdců se můžou vykreslit špatně
+(špičaté trojúhelníky) a závod se může sekat. Děje se to i bez tohoto fixu.
 
 NEFUNGUJE TO?
 Podívejte se do RallyXtremeWidescreenFix.log ve složce hry. Když chybí, plugin se

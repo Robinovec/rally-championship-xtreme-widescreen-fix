@@ -1,4 +1,4 @@
-Rally Championship Xtreme widescreen fix 1.3
+Rally Championship Xtreme widescreen fix 1.4
 ============================================
 https://github.com/Robinovec/rally-championship-xtreme-widescreen-fix
 
@@ -28,6 +28,10 @@ Wine (Linux, macOS): also set the DLL override dinput8 = native,builtin.
 
 SETTINGS are in RallyXtremeWidescreenFix.ini and are explained there.
 In the English version, FOVFactor changes only one of the two cameras.
+The intro video is skipped. To play it, set SkipIntro=false.
+
+WINE, ENGLISH AND POLISH VERSIONS: the driver figures can be drawn wrong
+(spiky triangles) and the race may stutter. It also happens without this fix.
 
 IT DOES NOT WORK?
 See RallyXtremeWidescreenFix.log in the game folder. If it is missing, the plugin

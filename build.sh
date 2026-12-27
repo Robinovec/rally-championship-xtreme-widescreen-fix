@@ -4,8 +4,8 @@ set -e
 cd "$(dirname "$0")"
 CC="${LLVM_MINGW:+$LLVM_MINGW/bin/}i686-w64-mingw32-clang"
 mkdir -p build
-# Fixed link time (v1.3), so that the result is identical to the released file.
-SOURCE_DATE_EPOCH=1798317000 "$CC" -O2 -Wall -shared -nostdlib -fno-builtin \
+# Fixed link time (v1.4), so that the result is identical to the released file.
+SOURCE_DATE_EPOCH=1798326000 "$CC" -O2 -Wall -shared -nostdlib -fno-builtin \
   -fno-stack-protector -o build/RallyXtremeWidescreenFix.asi src/RallyXtremeWidescreenFix.c \
   -lkernel32 -Wl,--entry,_DllMain@12 -Wl,--subsystem,windows
 if cmp -s build/RallyXtremeWidescreenFix.asi bin/RallyXtremeWidescreenFix.asi; then

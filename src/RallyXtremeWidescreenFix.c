@@ -11,7 +11,7 @@
  * edi+0x4B7FAC, but the Czech exe uses edi+0x4B804C, so the race camera got
  * garbage and driving did not start.
  *
- * What it does (same as the original, minus intro/menu patches):
+ * What it does (1 and 2 same as the original):
  *  1. Aspect ratio: "fmul dword [4/3 constant]" in the projection setup
  *     (pattern D8 0D ?? ?? ?? ?? 53 8B 5C 24) is redirected to our own float
  *     = width / height (from Data/xtreme.cfg, then live from the game's
@@ -32,6 +32,9 @@
  *     FOVFactor != 1.0, for a camera is not found, a message is shown once
  *     before the game window opens. Without the aspect ratio code nothing is
  *     patched at all.
+ *  7. SkipIntro (v1.4): the intro video switches DirectDraw to exclusive
+ *     640x480 full screen, which can minimise the game window. The jump that
+ *     the game itself uses to pass the video is made unconditional.
  * No other changes. Imports kernel32 only, no CRT.
  *
  * Build: i686-w64-mingw32-clang -O2 -shared -nostdlib -o RallyXtremeWidescreenFix.asi
@@ -195,6 +198,21 @@ static void patch_fov(void) {
         jmp_rel(j, a2, c);
         if (writemem(a2, j, 5)) logs("Camera FOV 2 hooked", 0);
     }
+}
+
+/* ---------- intro video ---------- */
+static void patch_intro(void) {
+    /* cmp [flag],ebx; jne +1E; mov eax,[..]; mov edx,640; mov ecx,[eax+10h]; push ecx;
+     * mov ecx,[hwnd]; push 480; call PlayIntro. The jne is a wildcard, so that an
+     * exe already edited to jmp (75 -> EB) is recognised too. */
+    static const short p[] = {0x39, 0x1D, -1, -1, -1, -1, -1, 0x1E, 0xA1, -1, -1, -1, -1,
+                              0xBA, 0x80, 0x02, 0, 0, 0x8B, 0x48, 0x10, 0x51, 0x8B, 0x0D, -1, -1, -1, -1,
+                              0x68, 0xE0, 0x01, 0, 0, 0xE8};
+    BYTE *a = scan(p, 34); BYTE jmp = 0xEB;
+    if ((DWORD)a <= 1) { logs(a ? "Intro: pattern ambiguous, skipped" : "Intro: pattern not found, video stays on", 0); return; }
+    if (a[6] == 0xEB) { logx("Intro: already off in Rally.exe at ", (DWORD)(a + 6)); return; }
+    if (a[6] != 0x75) { logx("Intro: unexpected code, video stays on, at ", (DWORD)(a + 6)); return; }
+    if (writemem(a + 6, &jmp, 1)) logx("Intro: video skipped, jump at ", (DWORD)(a + 6));
 }
 
 /* ---------- 4:3 menu with black bars ---------- */
@@ -439,7 +457,7 @@ static DWORD WINAPI watcher(LPVOID unused) {
 }
 
 static void start(void) {
-    char dir[MAX_PATH], path[MAX_PATH], v[32], exe[MAX_PATH]; int i;
+    char dir[MAX_PATH], path[MAX_PATH], v[32], exe[MAX_PATH]; int i, skipIntro;
     IMAGE_DOS_HEADER *dos; IMAGE_NT_HEADERS *nt; HMODULE pin;
 
     GetModuleFileNameA(g_self, dir, MAX_PATH);
@@ -447,7 +465,7 @@ static void start(void) {
     dir[i] = 0;
     path[0] = 0; scat(path, dir); scat(path, "RallyXtremeWidescreenFix.log");
     g_log = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, 0, 0);
-    logs("RallyXtremeWidescreenFix 1.3 (pattern-based rewrite of AlphaYellow FOV fix)", 0);
+    logs("RallyXtremeWidescreenFix 1.4 (pattern-based rewrite of AlphaYellow FOV fix)", 0);
 
     GetModuleFileNameA(0, exe, MAX_PATH); logs("Process: ", exe);
     for (i = slen(exe); i > 0 && exe[i - 1] != '\\'; i--) ;
@@ -466,6 +484,9 @@ static void start(void) {
     GetPrivateProfileStringA("Settings", "MenuPillarbox", "true", v, sizeof v, path);
     g_pillar = !(v[0] == 'f' || v[0] == 'F' || v[0] == '0');
 
+    GetPrivateProfileStringA("Settings", "SkipIntro", "true", v, sizeof v, path);
+    skipIntro = !(v[0] == 'f' || v[0] == 'F' || v[0] == '0');
+
     /* keep us loaded even if Miles (Mss32) FreeLibrary()s the .asi */
     GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN, (LPCSTR)&start, &pin);
 
@@ -483,6 +504,7 @@ static void start(void) {
     patch_menu();
     patch_pause();
     patch_bank();
+    if (skipIntro) patch_intro(); else logs("Intro: left on (SkipIntro=false)", 0);
     arm_warning(nt);
     if (g_pWidth) CloseHandle(CreateThread(0, 0, watcher, 0, 0, 0));
     logs("Done", 0);
