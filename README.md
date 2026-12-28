@@ -21,7 +21,7 @@ The plugin inside is **the same file** in both. It finds the right places in the
 
 | Version | Status |
 |---|---|
-| Czech CD, original `Rally.exe`, MD5 `8fbb0c7d3314e504330d01be31c66c66` | **Tested** with plugin version 1.2 (races driven to the finish; played with a one-byte change that skips the intro; all patterns also match the unmodified file). Version 1.3 was played too. Version 1.4 has not been run yet. |
+| Czech CD, original `Rally.exe`, MD5 `8fbb0c7d3314e504330d01be31c66c66` | **Tested** with plugin version 1.2 (races driven to the finish; played with a one-byte change that skips the intro; all patterns also match the unmodified file). Version 1.3 was played too. Version 1.4 starts and skips the intro, a full race with it is not confirmed yet. |
 | Polish disc, `Rally.exe` MD5 `7239ffd31ee6edcc9770afc5dfe0b2b6` | **Works** in the menu, career, race and pause. All 13 patterns match. Not driven to the finish yet. |
 | English disc, `Rally.exe` MD5 `f3f236c8a20a5943cbf4ee62d527468f` | **Works** in the menu, career, race and pause. 12 of 13 patterns match, the second camera is missing. That only matters for `FOVFactor`. Not driven to the finish yet. |
 | Other versions | **Not tested yet**, it should work if the game code is similar |
@@ -32,7 +32,7 @@ If you have a different version, please [open an issue](../../issues) and say wh
 
 ### Tested setups
 
-- **Tested:** 2560x1440 (1440p, 16:9) and 1600x1200 (4:3) with the Czech version, 1920x1080 (1080p, 16:9) with the English and Polish versions, 1280x720 (720p, 16:9) with the English version, all in Wine on macOS.
+- **Tested:** 2560x1440 (1440p, 16:9) and 1600x1200 (4:3) with the Czech version, 1920x1080 (1080p, 16:9) with all three versions, 1280x720 (720p, 16:9) with the English version, all in Wine on macOS.
 - **Not tested yet:** Windows 10 and Windows 11, 3840x2160 (4K), 16:10, and ultrawide 21:9 such as 2560x1080 or 3440x1440. The aspect ratio is calculated from the resolution, so there is no fixed list of supported ones. Reports are welcome.
 
 ## What it fixes

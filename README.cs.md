@@ -21,7 +21,7 @@ Plugin uvnitř je v obou **stejný soubor**. Správná místa ve hře hledá pod
 
 | Verze | Stav |
 |---|---|
-| České CD, původní `Rally.exe`, MD5 `8fbb0c7d3314e504330d01be31c66c66` | **Vyzkoušeno** s pluginem 1.2 (včetně dojetí závodu do cíle; hráno s úpravou jednoho bajtu, která přeskočí intro; všechny vzory sedí i na neupravený soubor). Hráno i s verzí 1.3. Verze 1.4 zatím spuštěná nebyla. |
+| České CD, původní `Rally.exe`, MD5 `8fbb0c7d3314e504330d01be31c66c66` | **Vyzkoušeno** s pluginem 1.2 (včetně dojetí závodu do cíle; hráno s úpravou jednoho bajtu, která přeskočí intro; všechny vzory sedí i na neupravený soubor). Hráno i s verzí 1.3. Verze 1.4 se spustí a intro přeskočí, celý závod s ní zatím potvrzený není. |
 | Polský disk, `Rally.exe` MD5 `7239ffd31ee6edcc9770afc5dfe0b2b6` | **Funguje** menu, kariéra, závod i pauza. Sedí všech 13 vzorů. Dojetí do cíle zatím nevyzkoušeno. |
 | Anglický disk, `Rally.exe` MD5 `f3f236c8a20a5943cbf4ee62d527468f` | **Funguje** menu, kariéra, závod i pauza. Sedí 12 z 13 vzorů, chybí druhá kamera. Vadí to jen u `FOVFactor`. Dojetí do cíle zatím nevyzkoušeno. |
 | Jiné verze | **Zatím nevyzkoušeno**, fungovat by měl, pokud je kód hry podobný |
@@ -32,7 +32,7 @@ Máte jinou verzi? [Napište prosím do Issues](../../issues), jestli fix funguj
 
 ### Vyzkoušené sestavy
 
-- **Vyzkoušeno:** 2560x1440 (1440p, 16:9) a 1600x1200 (4:3) s českou verzí, 1920x1080 (1080p, Full HD, 16:9) s anglickou a polskou verzí, 1280x720 (720p, HD, 16:9) s anglickou verzí, vše ve Wine na macOS.
+- **Vyzkoušeno:** 2560x1440 (1440p, 16:9) a 1600x1200 (4:3) s českou verzí, 1920x1080 (1080p, Full HD, 16:9) se všemi třemi verzemi, 1280x720 (720p, HD, 16:9) s anglickou verzí, vše ve Wine na macOS.
 - **Zatím nevyzkoušeno:** Windows 10 a Windows 11, 3840x2160 (4K), 16:10 a ultraširoké 21:9, třeba 2560x1080 nebo 3440x1440. Poměr stran se počítá z rozlišení, takže žádný pevný seznam podporovaných není. Budeme rádi za zkušenosti.
 
 ## Co opravuje
